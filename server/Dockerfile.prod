@@ -1,0 +1,28 @@
+# Node.js 18ベースイメージ
+FROM node:18-alpine
+
+# 作業ディレクトリの設定
+WORKDIR /app
+
+# package.jsonとpackage-lock.jsonをコピー
+COPY package*.json ./
+
+# 本番用依存パッケージのインストール
+RUN npm ci --only=production
+
+# curlをインストール（ヘルスチェック用）
+RUN apk add --no-cache curl
+
+# アプリケーションファイルをコピー
+COPY . .
+
+# 非rootユーザーでアプリを実行
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001
+USER nodejs
+
+# ポート3001を公開
+EXPOSE 3001
+
+# アプリケーション起動
+CMD ["node", "server.js"]

@@ -1,0 +1,15 @@
+#!/bin/bash
+
+echo "🏹 Arrow a Row 攻略サイト - 開発サーバー起動スクリプト"
+echo ""
+echo "このスクリプトは2つのターミナルで実行してください："
+echo ""
+echo "ターミナル1 (サーバー):"
+echo "  cd server && npm start"
+echo ""
+echo "ターミナル2 (クライアント):"
+echo "  cd client && npm start"
+echo ""
+echo "または、以下のコマンドで両方を同時に起動："
+echo "  (cd server && npm start &) && (cd client && npm start)"
+echo ""

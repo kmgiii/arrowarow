@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # Expressサーバー
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: arrow-a-row-server
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    networks:
+      - arrow-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Reactクライアント
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: arrow-a-row-client
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - REACT_APP_API_URL=http://localhost:3001
+      - WATCHPACK_POLLING=true
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    networks:
+      - arrow-network
+    depends_on:
+      - server
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+
+networks:
+  arrow-network:
+    driver: bridge

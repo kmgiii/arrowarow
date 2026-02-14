@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # Expressサーバー（本番用）
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile.prod
+    container_name: arrow-a-row-server-prod
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+    networks:
+      - arrow-network
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Nginxでクライアントの静的ファイルを配信
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile.prod
+    container_name: arrow-a-row-client-prod
+    ports:
+      - "80:80"
+    networks:
+      - arrow-network
+    depends_on:
+      - server
+    restart: always
+
+networks:
+  arrow-network:
+    driver: bridge
